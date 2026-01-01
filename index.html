@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Apocalypse ZX</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+<style>
+:root{
+  --bg:#05070f;
+  --blue:#00b4ff;
+  --blue2:#0066ff;
+  --neon:#1fd0ff;
+  --text:#eaf6ff;
+  --glass:rgba(255,255,255,.06);
+}
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui}
+html,body{
+  margin:0;height:100%;
+  background:var(--bg);
+  color:var(--text);
+  overflow:hidden;
+}
+
+/* ===== BACKGROUND ===== */
+canvas{
+  position:fixed;inset:0;z-index:0;
+  filter:drop-shadow(0 0 18px #00b4ff);
+}
+
+/* ===== APP ===== */
+.app{position:relative;z-index:2;width:100%;height:100%;display:flex}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  width:0;overflow:hidden;
+  background:#03050c;
+  border-right:1px solid #00b4ff44;
+  transition:.4s;
+  padding-top:60px;
+}
+.sidebar.open{width:220px}
+.sidebar button{
+  width:100%;padding:14px;
+  background:none;border:none;
+  color:#9adfff;
+  text-align:left;font-weight:700;
+}
+.sidebar button:hover{background:#00b4ff22}
+
+/* ===== MAIN ===== */
+.main{
+  flex:1;padding:20px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ===== TOP BAR ===== */
+.topbar{
+  position:absolute;top:12px;left:12px;right:12px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.menu{
+  font-size:28px;cursor:pointer;
+  color:var(--neon);
+}
+.brand{
+  font-weight:900;font-size:22px;
+  letter-spacing:2px;
+  color:var(--neon);
+  animation:glow 2s infinite alternate;
+}
+@keyframes glow{
+  from{text-shadow:0 0 8px #00b4ff}
+  to{text-shadow:0 0 20px #1fd0ff}
+}
+
+/* ===== CARD ===== */
+.card{
+  width:520px;max-width:90%;
+  background:var(--glass);
+  border-radius:18px;
+  padding:26px;
+  box-shadow:0 0 40px #00b4ff44 inset;
+  animation:slideDown .8s ease;
+}
+@keyframes slideDown{
+  from{opacity:0;transform:translateY(-60px)}
+  to{opacity:1;transform:none}
+}
+
+/* ===== INPUT GLOW ===== */
+.glow{
+  position:relative;margin-bottom:16px;
+}
+.glow::before{
+  content:"";
+  position:absolute;inset:-2px;
+  border-radius:14px;
+  background:linear-gradient(90deg,#00b4ff,#0066ff,#00b4ff);
+  filter:blur(8px);
+  opacity:.8;
+}
+.glow input{
+  position:relative;
+  width:100%;padding:14px;
+  background:#02040a;
+  border:none;border-radius:12px;
+  color:white;font-size:16px;
+}
+
+/* ===== BUTTON ===== */
+.btn{
+  width:100%;padding:14px;
+  border:none;border-radius:14px;
+  background:linear-gradient(90deg,#0066ff,#00b4ff);
+  color:white;font-weight:900;
+  cursor:pointer;
+}
+
+/* ===== NOTIFY ===== */
+.notify{
+  position:fixed;bottom:20px;right:20px;
+  background:#020612;
+  border-left:4px solid var(--blue);
+  padding:14px 18px;border-radius:10px;
+  display:none;
+  animation:fade .3s;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ===== PAGES ===== */
+.page{display:none}
+.page.active{display:block}
+
+/* ===== FEATURES ===== */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{
+  background:#020612;border-radius:14px;
+  padding:14px;border:1px solid #00b4ff44;
+}
+.item button{margin-top:10px}
+
+/* ===== GAMES ===== */
+.games{display:flex;gap:10px}
+.game{
+  flex:1;text-align:center;
+  padding:12px;border-radius:12px;
+  border:1px solid #00b4ff44;
+}
+.game.active{background:#00b4ff}
+
+/* ===== LOADER ===== */
+.loader{
+  position:fixed;inset:0;
+  display:none;
+  background:#000000cc;
+  align-items:center;justify-content:center;
+}
+.loader div{
+  width:46px;height:46px;
+  border:4px solid #00b4ff44;
+  border-top-color:#00b4ff;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+
+<body>
+<canvas id="bg"></canvas>
+
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <button onclick="nav('home')">Fitur</button>
+    <button onclick="nav('info')">Informasi</button>
+    <button onclick="nav('contact')">Contact Developer</button>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="menu" onclick="toggle()">☰</div>
+      <div class="brand">MDZZXITERS</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="card page active" id="login">
+      <div class="glow"><input id="key" placeholder="License Key"></div>
+      <button class="btn" onclick="login()">LOGIN</button>
+    </div>
+
+    <!-- HOME -->
+    <div class="card page" id="home">
+      <div class="games">
+        <div class="game active" onclick="setGame(this,'ff')">FREE FIRE</div>
+        <div class="game" onclick="setGame(this,'ffmax')">FF MAX</div>
+      </div>
+      <div class="grid">
+        <div class="item"><b>Delete Cache</b><button class="btn" onclick="act('Cache Cleared')">APPLY</button></div>
+        <div class="item"><b>Boost Device</b><button class="btn" onclick="act('Boost Active')">APPLY</button></div>
+        <div class="item"><b>Aim Tracking</b><button class="btn" onclick="act('Aim Applied')">APPLY</button></div>
+        <div class="item"><b>Stabilizer</b><button class="btn" onclick="act('Stabilizer Active')">APPLY</button></div>
+      </div>
+      <button class="btn" onclick="openGame()">OPEN GAME</button>
+    </div>
+
+    <!-- INFO -->
+    <div class="card page" id="info">
+      <b>MDZZXITERS PANEL</b>
+      <p>Dikembangkan sejak 2023</p>
+      <p>Fungsi: optimasi environment & stabilitas gameplay</p>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="card page" id="contact">
+      <input placeholder="Pesan keluhan">
+      <button class="btn">KIRIM</button>
+    </div>
+  </div>
+</div>
+
+<div class="loader" id="loader"><div></div></div>
+<div class="notify" id="notify"></div>
+
+<script>
+/* ===== CORE ===== */
+const ADMIN="ZX-ADMIN-2025";
+function hash(s){let h=0;for(let c of s)h=((h<<5)-h)+c.charCodeAt(0);return h}
+function dev(){return hash(navigator.userAgent+screen.width+screen.height)}
+function login(){
+  if(!key.value)return notify("Key kosong","fail");
+  let d=localStorage.getItem(key.value);
+  if(!d){
+    let a=prompt("Admin Code");
+    if(a!==ADMIN)return notify("License Invalid","fail");
+    localStorage.setItem(key.value,dev());
+  }
+  if(localStorage.getItem(key.value)!=dev())return notify("Key Used","fail");
+  show("login","home");
+  notify("Login Success","ok");
+}
+function toggle(){sidebar.classList.toggle("open")}
+function nav(p){show("home",p);toggle()}
+function show(a,b){document.getElementById(a).classList.remove("active");document.getElementById(b).classList.add("active")}
+function notify(t){let n=notifyBox;n.innerText=t;n.style.display="block";setTimeout(()=>n.style.display="none",1500)}
+function act(t){loader.style.display="flex";setTimeout(()=>{loader.style.display="none";notify(t)},1200)}
+let game="ff";
+function setGame(e,g){game=g;document.querySelectorAll(".game").forEach(x=>x.classList.remove("active"));e.classList.add("active")}
+function openGame(){location.href=game=="ff"?"freefire://":"freefiremax://"}
+const notifyBox=document.getElementById("notify");
+
+/* ===== PARTICLE ===== */
+const c=bg,x=c.getContext("2d");let w,h,p=[];
+onresize=()=>{w=c.width=innerWidth;h=c.height=innerHeight};onresize();
+for(let i=0;i<70;i++)p.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5),vy:(Math.random()-.5)});
+(function(){
+  x.clearRect(0,0,w,h);
+  p.forEach(a=>{
+    p.forEach(b=>{
+      let d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<140){
+        x.strokeStyle=`rgba(0,180,255,${1-d/140})`;
+        x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+      }
+    });
+    x.fillStyle="#00b4ff";
+    x.fillRect(a.x,a.y,2,2);
+    a.x+=a.vx;a.y+=a.vy;
+    if(a.x<0||a.x>w)a.vx*=-1;
+    if(a.y<0||a.y>h)a.vy*=-1;
+  });
+  requestAnimationFrame(arguments.callee);
+})();
+</script>
+</body>
+</html>
